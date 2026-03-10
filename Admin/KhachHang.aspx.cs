@@ -13,5 +13,19 @@ namespace WebBanLaptop.Admin
         {
 
         }
+
+        protected void gvKhachHang_RowUpdated(object sender, GridViewUpdatedEventArgs e)
+        {
+            if (e.Exception == null)
+                ScriptManager.RegisterStartupScript(this, GetType(), "notif", "showAdmSuccess('Cập nhật khách hàng thành công!');", true);
+            else { e.ExceptionHandled = true; ScriptManager.RegisterStartupScript(this, GetType(), "notif", "showAdmError('Cập nhật thất bại.');", true); }
+        }
+
+        protected void gvKhachHang_RowDeleted(object sender, GridViewDeletedEventArgs e)
+        {
+            if (e.Exception == null)
+                ScriptManager.RegisterStartupScript(this, GetType(), "notif", "showAdmSuccess('Đã xóa khách hàng!');", true);
+            else { e.ExceptionHandled = true; ScriptManager.RegisterStartupScript(this, GetType(), "notif", "showAdmError('Xóa thất bại. Tài khoản có thể đang có đơn hàng liên kết.');", true); }
+        }
     }
 }

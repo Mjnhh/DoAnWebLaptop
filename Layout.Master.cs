@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Web.UI.HtmlControls;
 
 namespace WebBanLaptop
 {
@@ -22,6 +23,8 @@ namespace WebBanLaptop
                 {
                     lblUserName.Text = Convert.ToString(Session["HoTenKH"] ?? "Tài khoản");
                 }
+
+                if (timerNotif != null) timerNotif.Enabled = isLoggedIn;
             }
         }
 
@@ -30,6 +33,49 @@ namespace WebBanLaptop
             if (lblCartCount != null)
             {
                 lblCartCount.Text = CartUtils.GetTotalQuantity(Session).ToString();
+            }
+
+            if (Session["MaKH"] != null)
+            {
+                int userId;
+                if (int.TryParse(Convert.ToString(Session["MaKH"]), out userId))
+                {
+                    var unread = WebBanLaptop.NotificationService.GetUnreadCount(userId);
+                    if (badgeNotif != null)
+                    {
+                        badgeNotif.InnerText = unread.ToString();
+                        badgeNotif.Visible = unread > 0;
+                    }
+
+                    var notifications = WebBanLaptop.NotificationService.GetNotifications(userId);
+                    if (rptNotif != null)
+                    {
+                        rptNotif.DataSource = notifications;
+                        rptNotif.DataBind();
+                    }
+                    if (phNotifEmpty != null)
+                    {
+                        phNotifEmpty.Visible = !notifications.Any();
+                    }
+                }
+            }
+        }
+
+        protected void timerNotif_Tick(object sender, EventArgs e)
+        {
+            // Update notification badge
+            if (Session["MaKH"] != null)
+            {
+                int userId;
+                if (int.TryParse(Convert.ToString(Session["MaKH"]), out userId))
+                {
+                    var unread = WebBanLaptop.NotificationService.GetUnreadCount(userId);
+                    if (badgeNotif != null)
+                    {
+                        badgeNotif.InnerText = unread.ToString();
+                        badgeNotif.Visible = unread > 0;
+                    }
+                }
             }
         }
 

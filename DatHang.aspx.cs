@@ -84,13 +84,13 @@ namespace WebBanLaptop
             try
             {
                 int maDH;
+                var priceMap = new Dictionary<int, decimal>();
+                decimal tongTien = 0;
                 using (var conn = new SqlConnection(cs))
                 {
                     conn.Open();
                     using (var tran = conn.BeginTransaction())
                     {
-                        var priceMap = new Dictionary<int, decimal>();
-                        decimal tongTien = 0;
 
                         using (var cmdCheck = new SqlCommand(@"SELECT Gia, SoLuongTon
 FROM Laptop WITH (UPDLOCK, ROWLOCK)
@@ -131,8 +131,12 @@ WHERE MaLaptop=@MaLaptop", conn, tran))
                             }
                         }
 
-                        using (var cmdOrder = new SqlCommand(@"INSERT INTO DonHang (MaKH, NguoiNhan, DienThoaiNhan, DiaChiGiao, GhiChu, TongTien)
-VALUES (@MaKH, @NguoiNhan, @DienThoaiNhan, @DiaChiGiao, NULLIF(@GhiChu,''), @TongTien);
+                        bool isVNPay = rbVNPay != null && rbVNPay.Checked;
+                        var trangThaiDon = isVNPay ? "Chờ thanh toán" : "Chờ xử lý";
+                        var phuongThuc = isVNPay ? "PayOS" : "COD";
+
+                        using (var cmdOrder = new SqlCommand(@"INSERT INTO DonHang (MaKH, NguoiNhan, DienThoaiNhan, DiaChiGiao, GhiChu, TongTien, TrangThai, PhuongThucTT)
+VALUES (@MaKH, @NguoiNhan, @DienThoaiNhan, @DiaChiGiao, NULLIF(@GhiChu,''), @TongTien, @TrangThai, @PhuongThucTT);
 SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, tran))
                         {
                             cmdOrder.Parameters.AddWithValue("@MaKH", maKH);
@@ -141,6 +145,8 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, tran))
                             cmdOrder.Parameters.AddWithValue("@DiaChiGiao", diaChi);
                             cmdOrder.Parameters.AddWithValue("@GhiChu", ghiChu);
                             cmdOrder.Parameters.AddWithValue("@TongTien", tongTien);
+                            cmdOrder.Parameters.AddWithValue("@TrangThai", trangThaiDon);
+                            cmdOrder.Parameters.AddWithValue("@PhuongThucTT", phuongThuc);
 
                             maDH = Convert.ToInt32(cmdOrder.ExecuteScalar());
                         }
@@ -167,10 +173,63 @@ VALUES (@MaDH, @MaLaptop, @SoLuong, @DonGia);", conn, tran))
 
                         tran.Commit();
                     }
+
+                    // Send order confirmation email
+                    try
+                    {
+                        string email = null;
+                        using (var cmdEmail = new SqlCommand("SELECT Email FROM KhachHang WHERE MaKH=@MaKH", conn))
+                        {
+                            cmdEmail.Parameters.AddWithValue("@MaKH", maKH);
+                            var emailObj = cmdEmail.ExecuteScalar();
+                            email = emailObj != null ? Convert.ToString(emailObj) : null;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(email))
+                        {
+                            var emailItems = new System.Collections.Generic.List<OrderItemInfo>();
+                            foreach (var item in cart)
+                            {
+                                emailItems.Add(new OrderItemInfo
+                                {
+                                    ProductName = item.ProductName,
+                                    Quantity = item.Quantity,
+                                    UnitPrice = priceMap.ContainsKey(item.ProductId) ? priceMap[item.ProductId] : item.UnitPrice
+                                });
+                            }
+                            EmailService.SendOrderConfirmation(email, maDH, tongTien, nguoiNhan, emailItems);
+                        }
+                    }
+                    catch { }
+                }
+
+                // If PayOS, redirect to payment gateway instead of clearing cart
+                if (rbVNPay != null && rbVNPay.Checked)
+                {
+                    try
+                    {
+                        var returnUrl = ConfigurationManager.AppSettings["PayOSReturnUrl"];
+                        var cancelUrl = ConfigurationManager.AppSettings["PayOSCancelUrl"];
+
+                        var checkoutUrl = PayOSService.CreatePaymentLink(
+                            maDH,
+                            (long)tongTien,
+                            "DH" + maDH,
+                            returnUrl,
+                            cancelUrl);
+
+                        Response.Redirect(checkoutUrl);
+                        return;
+                    }
+                    catch
+                    {
+                        // If PayOS fails, fall back to COD
+                        ShowError("Không thể kết nối PayOS. Đơn hàng đã được tạo với hình thức COD.");
+                    }
                 }
 
                 CartUtils.ClearCart(Session);
-                Response.Redirect("DonHangCuaToi.aspx?success=1");
+                Response.Redirect("DonHangCuaToi.aspx?success=1&maDH=" + maDH);
             }
             catch (InvalidOperationException ex)
             {
@@ -196,9 +255,10 @@ VALUES (@MaDH, @MaLaptop, @SoLuong, @DonGia);", conn, tran))
 
         private void ShowError(string message)
         {
-            if (lblMessage == null) return;
-            lblMessage.CssClass = "alert alert-danger";
-            lblMessage.Text = message;
+            var safeMsg = (message ?? string.Empty).Replace("'", "\\'");
+            ScriptManager.RegisterStartupScript(this, GetType(), "notif",
+                string.Format("document.addEventListener('DOMContentLoaded',function(){{showNotif('\\u26a0\\ufe0f','\\u0110\\u1eb7t h\\u00e0ng th\\u1ea5t b\\u1ea1i','{0}');}});", safeMsg),
+                true);
         }
     }
 }

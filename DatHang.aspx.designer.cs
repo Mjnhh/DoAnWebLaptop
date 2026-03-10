@@ -41,6 +41,10 @@ namespace WebBanLaptop
 
         protected global::System.Web.UI.WebControls.Label lblTotalAmount;
 
+        protected global::System.Web.UI.WebControls.RadioButton rbCOD;
+
+        protected global::System.Web.UI.WebControls.RadioButton rbVNPay;
+
         protected global::System.Web.UI.WebControls.Button btnPlaceOrder;
     }
 }

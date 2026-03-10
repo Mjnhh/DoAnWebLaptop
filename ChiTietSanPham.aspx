@@ -1,5 +1,24 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Layout.Master" AutoEventWireup="true" CodeBehind="ChiTietSanPham.aspx.cs" Inherits="WebBanLaptop.ChiTietSanPham" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <style>
+        .detail-image-wrapper {
+            width: 100%;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #ffffff;
+            padding: 12px;
+        }
+        .detail-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: contrast(1.05) saturate(1.1);
+        }
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:Label ID="lblMessage" runat="server" EnableViewState="false" />
@@ -12,17 +31,13 @@
         </ol>
     </nav>
 
-    <asp:FormView ID="fvLaptop" runat="server" DataSourceID="sdsLaptopDetail" DataKeyNames="MaLaptop" OnItemCommand="fvLaptop_ItemCommand">
+    <asp:FormView ID="fvLaptop" runat="server" DataSourceID="sdsLaptopDetail" DataKeyNames="MaLaptop" OnItemCommand="fvLaptop_ItemCommand" RenderOuterTable="false">
         <ItemTemplate>
             <div class="row g-4">
                 <div class="col-12 col-lg-6">
                     <div class="app-surface p-3">
-                        <img class="img-fluid rounded-3" style="width:100%; height:360px; object-fit:cover;" alt="Laptop" src='<%# string.IsNullOrEmpty(Convert.ToString(Eval("ImageUrl"))) ? "Images/laptop-default.svg" : ("Images/" + Convert.ToString(Eval("ImageUrl"))) %>' />
-                        <div class="row g-2 mt-2">
-                            <div class="col-3"><div class="ratio ratio-1x1 app-card rounded-3"></div></div>
-                            <div class="col-3"><div class="ratio ratio-1x1 app-card rounded-3"></div></div>
-                            <div class="col-3"><div class="ratio ratio-1x1 app-card rounded-3"></div></div>
-                            <div class="col-3"><div class="ratio ratio-1x1 app-card rounded-3"></div></div>
+                        <div class="detail-image-wrapper">
+                            <img class="img-fluid rounded-3 detail-image" alt="Laptop" src='<%# string.IsNullOrEmpty(Convert.ToString(Eval("ImageUrl"))) ? "Images/laptop-default.svg" : ("Images/" + Convert.ToString(Eval("ImageUrl"))) %>' />
                         </div>
                     </div>
                 </div>
@@ -30,7 +45,7 @@
                 <div class="col-12 col-lg-6">
                     <div class="app-surface p-4 h-100">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                            <span class='<%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "app-chip app-chip--active" : "app-chip" %>'><%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "Còn hàng" : "Hết hàng" %></span>
+                            <span class='<%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "app-chip app-chip--active" : "app-chip app-chip--danger" %>'><%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "Còn hàng" : "Hết hàng" %></span>
                             <span class="app-chip">Bảo hành <%# Eval("BaoHanhThang") %> tháng</span>
                             <span class="app-chip"><%# Eval("Hang") %></span>
                         </div>
@@ -45,15 +60,23 @@
                         </div>
 
                         <div class="d-grid gap-2 d-md-flex">
-                            <asp:LinkButton ID="btnAddToCart" runat="server" CssClass="btn btn-primary btn-lg"
+                            <asp:LinkButton ID="btnAddToCart" runat="server"
+                                CssClass='<%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "btn btn-primary btn-lg" : "btn btn-secondary btn-lg disabled" %>'
+                                Enabled='<%# Convert.ToInt32(Eval("SoLuongTon")) > 0 %>'
                                 CommandName="AddToCart"
                                 CommandArgument='<%# Eval("MaLaptop") + "|" + Eval("TenLaptop") + "|" + Eval("Gia") %>'
                                 CausesValidation="false">Thêm vào giỏ</asp:LinkButton>
-                            <asp:LinkButton ID="btnBuyNow" runat="server" CssClass="btn btn-outline-light btn-lg"
+                            <asp:LinkButton ID="btnBuyNow" runat="server"
+                                CssClass='<%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "btn btn-outline-light btn-lg" : "btn btn-outline-light btn-lg disabled" %>'
+                                Enabled='<%# Convert.ToInt32(Eval("SoLuongTon")) > 0 %>'
                                 CommandName="BuyNow"
                                 CommandArgument='<%# Eval("MaLaptop") + "|" + Eval("TenLaptop") + "|" + Eval("Gia") %>'
                                 CausesValidation="false">Mua ngay</asp:LinkButton>
+                            <a class="btn btn-outline-info btn-lg" href='<%# "SoSanhLaptop.aspx?add=" + Eval("MaLaptop") %>'>⚖️ So sánh</a>
                         </div>
+                        <asp:Panel runat="server" CssClass="alert alert-warning border-0 mt-3" Visible='<%# Convert.ToInt32(Eval("SoLuongTon")) <= 0 %>'>
+                            Sản phẩm đã hết hàng. Vui lòng chọn sản phẩm khác hoặc quay lại sau.
+                        </asp:Panel>
 
                         <hr class="my-4" />
 
@@ -80,7 +103,7 @@
                     <h2 class="h5 fw-bold mb-0">Thông số kỹ thuật</h2>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-sm align-middle">
+                    <table class="table table-sm align-middle app-spec-table">
                         <tbody>
                             <tr>
                                 <td class="text-secondary" style="width:220px;">CPU</td>

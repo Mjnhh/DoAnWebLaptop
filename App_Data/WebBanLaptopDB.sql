@@ -18,6 +18,7 @@ USE WebBanLaptopDB;
 GO
 
 -- Drop tables (safe order)
+IF OBJECT_ID(N'dbo.Notifications', N'U') IS NOT NULL DROP TABLE dbo.Notifications;
 IF OBJECT_ID(N'dbo.CTDonHang', N'U') IS NOT NULL DROP TABLE dbo.CTDonHang;
 IF OBJECT_ID(N'dbo.DonHang', N'U') IS NOT NULL DROP TABLE dbo.DonHang;
 IF OBJECT_ID(N'dbo.Laptop', N'U') IS NOT NULL DROP TABLE dbo.Laptop;
@@ -50,8 +51,8 @@ CREATE TABLE dbo.Laptop
     TrongLuongKg DECIMAL(4,2) NULL,
     BaoHanhThang INT NOT NULL CONSTRAINT DF_Laptop_BaoHanhThang DEFAULT(12),
 
-    Gia DECIMAL(18,0) NOT NULL,
-    SoLuongTon INT NOT NULL CONSTRAINT DF_Laptop_SoLuongTon DEFAULT(0),
+    Gia DECIMAL(18,0) NOT NULL CONSTRAINT CK_Laptop_Gia CHECK (Gia > 0),
+    SoLuongTon INT NOT NULL CONSTRAINT DF_Laptop_SoLuongTon DEFAULT(0) CONSTRAINT CK_Laptop_SoLuongTon CHECK (SoLuongTon >= 0),
     ImageUrl NVARCHAR(500) NULL,
     MoTa NVARCHAR(MAX) NULL,
 
@@ -95,6 +96,8 @@ CREATE TABLE dbo.DonHang
 
     TongTien DECIMAL(18,0) NOT NULL CONSTRAINT DF_DonHang_TongTien DEFAULT(0),
     TrangThai NVARCHAR(30) NOT NULL CONSTRAINT DF_DonHang_TrangThai DEFAULT(N'Mới'),
+    PhuongThucTT NVARCHAR(50) NULL CONSTRAINT DF_DonHang_PhuongThucTT DEFAULT(N'COD'),
+    MaGiaoDichVNPay NVARCHAR(100) NULL,
 
     CONSTRAINT FK_DonHang_KhachHang FOREIGN KEY (MaKH) REFERENCES dbo.KhachHang(MaKH)
 );
@@ -124,6 +127,28 @@ CREATE TABLE dbo.AdminUsers
 
     CONSTRAINT UQ_AdminUsers_Username UNIQUE (Username)
 );
+GO
+
+CREATE TABLE dbo.Notifications
+(
+    NotifId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    UserId INT NOT NULL,
+    Title NVARCHAR(200) NOT NULL,
+    Message NVARCHAR(500) NULL,
+    CreatedAt DATETIME NOT NULL CONSTRAINT DF_Notifications_CreatedAt DEFAULT(GETDATE()),
+    IsRead BIT NOT NULL CONSTRAINT DF_Notifications_IsRead DEFAULT(0),
+
+    CONSTRAINT FK_Notifications_KhachHang FOREIGN KEY (UserId) REFERENCES dbo.KhachHang(MaKH)
+);
+GO
+
+-- Indexes for query performance
+CREATE INDEX IX_Laptop_MaLoai ON dbo.Laptop(MaLoai);
+CREATE INDEX IX_Laptop_TrangThai ON dbo.Laptop(TrangThai) INCLUDE (TenLaptop, Hang, Gia);
+CREATE INDEX IX_DonHang_MaKH ON dbo.DonHang(MaKH);
+CREATE INDEX IX_DonHang_TrangThai ON dbo.DonHang(TrangThai);
+CREATE INDEX IX_CTDonHang_MaLaptop ON dbo.CTDonHang(MaLaptop);
+CREATE INDEX IX_Notifications_UserId ON dbo.Notifications(UserId, IsRead);
 GO
 
 -- Seed categories
@@ -177,22 +202,17 @@ GO
 -- Seed customers (>= 3)
 INSERT INTO dbo.KhachHang (TenDN, MatKhau, HoTen, Email, DienThoai, DiaChi)
 VALUES
-(N'khanh', N'123', N'Khánh Nguyễn', N'khanh@gmail.com', N'0901000001', N'Q.1, TP.HCM'),
-(N'linh', N'123', N'Linh Trần', N'linh@gmail.com', N'0901000002', N'Q.3, TP.HCM'),
-(N'nam', N'123', N'Nam Phạm', N'nam@gmail.com', N'0901000003', N'Thủ Đức, TP.HCM');
+(N'khanh', N'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', N'Khánh Nguyễn', N'khanh@gmail.com', N'0901000001', N'Q.1, TP.HCM'),
+(N'linh', N'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', N'Linh Trần', N'linh@gmail.com', N'0901000002', N'Q.3, TP.HCM'),
+(N'nam', N'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', N'Nam Phạm', N'nam@gmail.com', N'0901000003', N'Thủ Đức, TP.HCM');
 GO
 
 -- Seed admin (>= 1)
 INSERT INTO dbo.AdminUsers (Username, MatKhau, HoTen)
 VALUES
-(N'admin', N'admin123', N'Administrator');
+(N'admin', N'240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', N'Administrator');
 GO
 
 PRINT N'✅ Done. Database WebBanLaptopDB is ready.';
 
 
-SELECT
-  @@SERVERNAME AS ServerName,
-  SERVERPROPERTY('ServerName') AS ServerName2,
-  SERVERPROPERTY('InstanceName') AS InstanceName,
-  DB_NAME() AS CurrentDB;

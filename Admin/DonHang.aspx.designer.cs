@@ -13,5 +13,8 @@ namespace WebBanLaptop.Admin
 
     public partial class DonHang
     {
+        protected global::System.Web.UI.WebControls.GridView gvDonHang;
+
+        protected global::System.Web.UI.WebControls.SqlDataSource sdsDonHang;
     }
 }

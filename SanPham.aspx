@@ -1,7 +1,45 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Layout.Master" AutoEventWireup="true" CodeBehind="SanPham.aspx.cs" Inherits="WebBanLaptop.SanPham" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
-        .filter-chip { cursor: pointer; }
+        .filter-chip { cursor: pointer; transition: all .15s ease; }
+        .filter-chip:hover { transform: translateY(-1px); }
+        .load-more-btn { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            padding: 12px 28px; 
+            border-radius: 999px; 
+            font-weight: 600;
+            background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(59,130,246,.12));
+            border: 1px solid rgba(34,211,238,.25);
+            color: rgba(234,242,255,.92);
+            transition: all .2s ease;
+        }
+        .load-more-btn:hover { 
+            background: linear-gradient(135deg, rgba(34,211,238,.2), rgba(59,130,246,.2));
+            border-color: rgba(34,211,238,.4);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59,130,246,.2);
+        }
+        .filter-section { margin-bottom: 16px; }
+        .filter-title { font-weight: 600; margin-bottom: 10px; font-size: .9rem; }
+        .app-badge--soldout {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(239,68,68,0.9);
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: none;
+        }
+        .app-card--soldout .app-badge--soldout { display: inline-block; }
+        .app-outstock-note { display: none; font-size: .8rem; }
+        .app-card--soldout .app-outstock-note { display: block; }
+        .app-card--soldout .btn-outline-light.disabled { opacity: .4; pointer-events: none; }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -37,24 +75,24 @@
                     <div class="fw-semibold mb-2">Bộ lọc</div>
                     <div class="small text-secondary mb-3">Chọn tiêu chí phù hợp</div>
 
-                    <div class="mb-3">
-                        <div class="fw-semibold mb-2">Hãng</div>
+                    <div class="filter-section">
+                        <div class="filter-title">Hãng sản xuất</div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a class='<%= GetBrandChipClass("Dell") %>' href='<%= BuildBrowseUrl("Dell", null, null, null) %>'>Dell</a>
-                            <a class='<%= GetBrandChipClass("HP") %>' href='<%= BuildBrowseUrl("HP", null, null, null) %>'>HP</a>
-                            <a class='<%= GetBrandChipClass("ASUS") %>' href='<%= BuildBrowseUrl("ASUS", null, null, null) %>'>ASUS</a>
-                            <a class='<%= GetBrandChipClass("Lenovo") %>' href='<%= BuildBrowseUrl("Lenovo", null, null, null) %>'>Lenovo</a>
-                            <a class='<%= GetBrandChipClass("Acer") %>' href='<%= BuildBrowseUrl("Acer", null, null, null) %>'>Acer</a>
+                            <a class='<%= GetBrandChipClass("Dell") %>' href='<%= BuildToggleBrandUrl("Dell") %>'>Dell</a>
+                            <a class='<%= GetBrandChipClass("HP") %>' href='<%= BuildToggleBrandUrl("HP") %>'>HP</a>
+                            <a class='<%= GetBrandChipClass("ASUS") %>' href='<%= BuildToggleBrandUrl("ASUS") %>'>ASUS</a>
+                            <a class='<%= GetBrandChipClass("Lenovo") %>' href='<%= BuildToggleBrandUrl("Lenovo") %>'>Lenovo</a>
+                            <a class='<%= GetBrandChipClass("Acer") %>' href='<%= BuildToggleBrandUrl("Acer") %>'>Acer</a>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <div class="fw-semibold mb-2">Nhu cầu</div>
+                    <div class="filter-section">
+                        <div class="filter-title">Nhu cầu sử dụng</div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a class='<%= GetCategoryChipClass(1) %>' href='<%= BuildBrowseUrl(null, 1, null, null) %>'>Văn phòng</a>
-                            <a class='<%= GetCategoryChipClass(2) %>' href='<%= BuildBrowseUrl(null, 2, null, null) %>'>Gaming</a>
-                            <a class='<%= GetCategoryChipClass(3) %>' href='<%= BuildBrowseUrl(null, 3, null, null) %>'>Đồ họa</a>
-                            <a class='<%= GetCategoryChipClass(4) %>' href='<%= BuildBrowseUrl(null, 4, null, null) %>'>Sinh viên</a>
+                            <a class='<%= GetCategoryChipClass(1) %>' href='<%= BuildToggleCategoryUrl(1) %>'>Văn phòng</a>
+                            <a class='<%= GetCategoryChipClass(2) %>' href='<%= BuildToggleCategoryUrl(2) %>'>Gaming</a>
+                            <a class='<%= GetCategoryChipClass(3) %>' href='<%= BuildToggleCategoryUrl(3) %>'>Đồ họa</a>
+                            <a class='<%= GetCategoryChipClass(4) %>' href='<%= BuildToggleCategoryUrl(4) %>'>Sinh viên</a>
                         </div>
                     </div>
 
@@ -84,21 +122,21 @@
                 </div>
                 <div class="offcanvas-body">
                     <div class="app-surface p-3">
-                        <div class="fw-semibold mb-2">Hãng</div>
+                        <div class="filter-title">Hãng sản xuất</div>
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            <a class='<%= GetBrandChipClass("Dell") %>' href='<%= BuildBrowseUrl("Dell", null, null, null) %>'>Dell</a>
-                            <a class='<%= GetBrandChipClass("HP") %>' href='<%= BuildBrowseUrl("HP", null, null, null) %>'>HP</a>
-                            <a class='<%= GetBrandChipClass("ASUS") %>' href='<%= BuildBrowseUrl("ASUS", null, null, null) %>'>ASUS</a>
-                            <a class='<%= GetBrandChipClass("Lenovo") %>' href='<%= BuildBrowseUrl("Lenovo", null, null, null) %>'>Lenovo</a>
-                            <a class='<%= GetBrandChipClass("Acer") %>' href='<%= BuildBrowseUrl("Acer", null, null, null) %>'>Acer</a>
+                            <a class='<%= GetBrandChipClass("Dell") %>' href='<%= BuildToggleBrandUrl("Dell") %>'>Dell</a>
+                            <a class='<%= GetBrandChipClass("HP") %>' href='<%= BuildToggleBrandUrl("HP") %>'>HP</a>
+                            <a class='<%= GetBrandChipClass("ASUS") %>' href='<%= BuildToggleBrandUrl("ASUS") %>'>ASUS</a>
+                            <a class='<%= GetBrandChipClass("Lenovo") %>' href='<%= BuildToggleBrandUrl("Lenovo") %>'>Lenovo</a>
+                            <a class='<%= GetBrandChipClass("Acer") %>' href='<%= BuildToggleBrandUrl("Acer") %>'>Acer</a>
                         </div>
 
-                        <div class="fw-semibold mb-2">Nhu cầu</div>
+                        <div class="filter-title">Nhu cầu sử dụng</div>
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            <a class='<%= GetCategoryChipClass(1) %>' href='<%= BuildBrowseUrl(null, 1, null, null) %>'>Văn phòng</a>
-                            <a class='<%= GetCategoryChipClass(2) %>' href='<%= BuildBrowseUrl(null, 2, null, null) %>'>Gaming</a>
-                            <a class='<%= GetCategoryChipClass(3) %>' href='<%= BuildBrowseUrl(null, 3, null, null) %>'>Đồ họa</a>
-                            <a class='<%= GetCategoryChipClass(4) %>' href='<%= BuildBrowseUrl(null, 4, null, null) %>'>Sinh viên</a>
+                            <a class='<%= GetCategoryChipClass(1) %>' href='<%= BuildToggleCategoryUrl(1) %>'>Văn phòng</a>
+                            <a class='<%= GetCategoryChipClass(2) %>' href='<%= BuildToggleCategoryUrl(2) %>'>Gaming</a>
+                            <a class='<%= GetCategoryChipClass(3) %>' href='<%= BuildToggleCategoryUrl(3) %>'>Đồ họa</a>
+                            <a class='<%= GetCategoryChipClass(4) %>' href='<%= BuildToggleCategoryUrl(4) %>'>Sinh viên</a>
                         </div>
 
                         <div class="fw-semibold mb-2">Khoảng giá</div>
@@ -121,7 +159,9 @@
         </div>
 
         <div class="col-12 col-lg-9">
-            <asp:ListView ID="lvLaptop" runat="server" DataSourceID="sdsLaptopList">
+            <asp:UpdatePanel ID="upProducts" runat="server" UpdateMode="Conditional">
+            <ContentTemplate>
+            <asp:ListView ID="lvLaptop" runat="server" DataSourceID="sdsLaptopList" OnDataBound="lvLaptop_DataBound">
                 <LayoutTemplate>
                     <div class="row g-3">
                         <asp:PlaceHolder ID="itemPlaceholder" runat="server" />
@@ -129,38 +169,49 @@
                 </LayoutTemplate>
                 <ItemTemplate>
                     <div class="col-12 col-md-6 col-xl-4">
-                        <div class="app-card app-card--hover h-100">
-                            <a class="text-decoration-none" href='<%# "ChiTietSanPham.aspx?MaLaptop=" + Eval("MaLaptop") %>'>
-                                <img class="app-product-img w-100" alt="Laptop" src='<%# string.IsNullOrEmpty(Convert.ToString(Eval("ImageUrl"))) ? "Images/laptop-default.svg" : ("Images/" + Convert.ToString(Eval("ImageUrl"))) %>' />
-                            </a>
-                            <div class="p-3">
-                                <div class="d-flex align-items-start justify-content-between gap-2">
-                                    <div class="fw-semibold text-truncate" title='<%# Eval("TenLaptop") %>'><%# Eval("TenLaptop") %></div>
-                                    <span class="app-chip"><%# Eval("TenLoai") %></span>
-                                </div>
-                                <div class="text-secondary small mb-2"><%# Eval("Hang") %> • <%# Eval("CPU") %> • <%# Eval("RAM") %></div>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div class="app-price"><%# string.Format("{0:N0}đ", Eval("Gia")) %></div>
-                                    <a class="btn btn-sm btn-outline-light" href='<%# "ChiTietSanPham.aspx?MaLaptop=" + Eval("MaLaptop") %>'>Xem</a>
-                                </div>
+                    <div class='<%# "app-card app-card--hover h-100" + (Convert.ToInt32(Eval("SoLuongTon")) > 0 ? string.Empty : " app-card--soldout") %>'>
+                        <a class="text-decoration-none position-relative" href='<%# "ChiTietSanPham.aspx?MaLaptop=" + Eval("MaLaptop") %>'>
+                            <img class="app-product-img w-100" alt="Laptop" src='<%# string.IsNullOrEmpty(Convert.ToString(Eval("ImageUrl"))) ? "Images/laptop-default.svg" : ("Images/" + Convert.ToString(Eval("ImageUrl"))) %>' />
+                            <span class="app-badge--soldout">Hết hàng</span>
+                        </a>
+                        <div class="p-3">
+                            <div class="d-flex align-items-start justify-content-between gap-2">
+                                <div class="fw-semibold text-truncate" title='<%# Eval("TenLaptop") %>'><%# Eval("TenLaptop") %></div>
+                                <span class="app-chip app-chip--truncate" title='<%# Eval("TenLoai") %>'><%# Eval("TenLoai") %></span>
+                            </div>
+                            <div class="text-secondary small mb-2"><%# Eval("Hang") %> • <%# Eval("CPU") %> • <%# Eval("RAM") %></div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="app-price"><%# string.Format("{0:N0}đ", Eval("Gia")) %></div>
+                                <small class="text-warning app-outstock-note">Đã hết hàng</small>
+                                <a class='<%# (Convert.ToInt32(Eval("SoLuongTon")) > 0) ? "btn btn-sm btn-outline-light" : "btn btn-sm btn-outline-light disabled" %>' href='<%# "ChiTietSanPham.aspx?MaLaptop=" + Eval("MaLaptop") %>'>Xem</a>
                             </div>
                         </div>
                     </div>
-                </ItemTemplate>
+                </div>
+            </ItemTemplate>
                 <EmptyDataTemplate>
                     <div class="app-card p-3">Không tìm thấy sản phẩm phù hợp.</div>
                 </EmptyDataTemplate>
             </asp:ListView>
 
-            <asp:DataPager ID="dpLaptop" runat="server" PagedControlID="lvLaptop" PageSize="9" CssClass="mt-4">
-                <Fields>
-                    <asp:NumericPagerField ButtonType="Link" NumericButtonCssClass="page-link" CurrentPageLabelCssClass="page-link" NextPreviousButtonCssClass="page-link" />
-                </Fields>
-            </asp:DataPager>
+            <div class="text-center mt-4">
+                <asp:DataPager ID="dpLaptop" runat="server" PagedControlID="lvLaptop" PageSize="9" RenderOuterTable="false" OnPreRender="dpLaptop_PreRender">
+                    <Fields>
+                        <asp:TemplatePagerField OnPagerCommand="dpLaptop_PagerCommand">
+                            <PagerTemplate>
+                                <asp:LinkButton ID="btnLoadMore" runat="server" CssClass="load-more-btn" CausesValidation="false" CommandName="LoadMore">
+                                    <span>Xem thêm sản phẩm</span>
+                                    <span style="font-size:.85em;">↓</span>
+                                </asp:LinkButton>
+                            </PagerTemplate>
+                        </asp:TemplatePagerField>
+                    </Fields>
+                </asp:DataPager>
+            </div>
 
             <asp:SqlDataSource ID="sdsLaptopList" runat="server" OnSelecting="sdsLaptopList_Selecting"
                 ConnectionString="<%$ ConnectionStrings:WebBanLaptopDBConnectionString %>"
-                SelectCommand="SELECT l.MaLaptop, l.TenLaptop, l.Hang, l.CPU, l.RAM, l.Gia, l.ImageUrl, c.TenLoai
+                SelectCommand="SELECT l.MaLaptop, l.TenLaptop, l.Hang, l.CPU, l.RAM, l.Gia, l.ImageUrl, l.SoLuongTon, c.TenLoai
                               FROM Laptop l
                               INNER JOIN LoaiLaptop c ON c.MaLoai = l.MaLoai
                               WHERE l.TrangThai = 1
@@ -183,6 +234,8 @@
                     <asp:QueryStringParameter Name="Max" QueryStringField="max" DefaultValue="0" Type="Decimal" />
                 </SelectParameters>
             </asp:SqlDataSource>
+            </ContentTemplate>
+            </asp:UpdatePanel>
         </div>
     </div>
 </asp:Content>

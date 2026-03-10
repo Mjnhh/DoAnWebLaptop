@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  File cấu hình mẫu. Copy file này thành Web.config và điền các giá trị thật.
+  KHÔNG push Web.config lên git vì chứa thông tin nhạy cảm.
+-->
+<configuration>
+  <appSettings>
+    <add key="ValidationSettings:UnobtrusiveValidationMode" value="None" />
+    <!-- SMTP Email Configuration -->
+    <add key="SmtpHost" value="smtp.gmail.com" />
+    <add key="SmtpPort" value="587" />
+    <add key="SmtpUser" value="YOUR_EMAIL@gmail.com" />
+    <add key="SmtpPass" value="YOUR_APP_PASSWORD" />
+    <add key="SmtpFromName" value="TMT Store" />
+    <!-- PayOS Configuration -->
+    <add key="PayOSClientId"    value="YOUR_PAYOS_CLIENT_ID" />
+    <add key="PayOSApiKey"      value="YOUR_PAYOS_API_KEY" />
+    <add key="PayOSChecksumKey" value="YOUR_PAYOS_CHECKSUM_KEY" />
+    <add key="PayOSReturnUrl"   value="http://localhost/PayOSReturn.aspx" />
+    <add key="PayOSCancelUrl"   value="http://localhost/PayOSReturn.aspx?cancel=true" />
+  </appSettings>
+  <connectionStrings>
+    <add name="WebBanLaptopDBConnectionString" connectionString="Data Source=.;Initial Catalog=WebBanLaptopDB;Integrated Security=True;TrustServerCertificate=True" providerName="System.Data.SqlClient" />
+  </connectionStrings>
+  <system.web>
+    <compilation debug="true" targetFramework="4.7.2" />
+    <httpRuntime targetFramework="4.7.2" />
+    <globalization fileEncoding="utf-8" requestEncoding="utf-8" responseEncoding="utf-8" culture="vi-VN" uiCulture="vi-VN" />
+  </system.web>
+</configuration>

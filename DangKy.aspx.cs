@@ -65,7 +65,7 @@ VALUES (@TenDN, @MatKhau, @HoTen, NULLIF(@Email,''), NULLIF(@DienThoai,''), NULL
 SELECT CAST(SCOPE_IDENTITY() AS INT);", conn))
                     {
                         cmdIns.Parameters.AddWithValue("@TenDN", tenDN);
-                        cmdIns.Parameters.AddWithValue("@MatKhau", matKhau);
+                        cmdIns.Parameters.AddWithValue("@MatKhau", PasswordHelper.Hash(matKhau));
                         cmdIns.Parameters.AddWithValue("@HoTen", hoTen);
                         cmdIns.Parameters.AddWithValue("@Email", email);
                         cmdIns.Parameters.AddWithValue("@DienThoai", dienThoai);

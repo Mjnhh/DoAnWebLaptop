@@ -13,5 +13,10 @@ namespace WebBanLaptop.Admin
 
     public partial class LoaiLaptop
     {
+        protected global::System.Web.UI.WebControls.DetailsView dvLoaiLaptop;
+
+        protected global::System.Web.UI.WebControls.GridView gvLoaiLaptop;
+
+        protected global::System.Web.UI.WebControls.SqlDataSource sdsLoaiLaptop;
     }
 }

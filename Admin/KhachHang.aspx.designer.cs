@@ -13,5 +13,8 @@ namespace WebBanLaptop.Admin
 
     public partial class KhachHang
     {
+        protected global::System.Web.UI.WebControls.GridView gvKhachHang;
+
+        protected global::System.Web.UI.WebControls.SqlDataSource sdsKhachHang;
     }
 }

@@ -361,3 +361,12 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Project sensitive files
+Web.config
+*.rar
+*.docx
+*.pdf
+hi.txt
+vnpay.jpg
+.claude/

@@ -13,5 +13,14 @@ namespace WebBanLaptop.Admin
 
     public partial class Laptop
     {
+        protected global::System.Web.UI.WebControls.Label lblMsg;
+
+        protected global::System.Web.UI.WebControls.DetailsView dvLaptop;
+
+        protected global::System.Web.UI.WebControls.GridView gvLaptop;
+
+        protected global::System.Web.UI.WebControls.SqlDataSource sdsLoaiList;
+
+        protected global::System.Web.UI.WebControls.SqlDataSource sdsLaptop;
     }
 }

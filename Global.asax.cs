@@ -12,5 +12,11 @@ namespace WebBanLaptop
         protected void Application_Start(object sender, EventArgs e)
         {
         }
+
+        protected void Application_BeginRequest(object sender, EventArgs e)
+        {
+            Response.ContentEncoding = System.Text.Encoding.UTF8;
+            Response.Charset = "utf-8";
+        }
     }
 }

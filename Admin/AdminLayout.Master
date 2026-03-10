@@ -3,16 +3,168 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head runat="server">
-    <title></title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin — TMTStore</title>
+    <link href="../Content/bootstrap.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="../Content/theme.css" rel="stylesheet" />
+    <link href="../Content/admin-theme.css" rel="stylesheet" />
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
 </head>
-<body>
+<body class="bg-body-tertiary">
     <form id="form1" runat="server">
-        <div>
-            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
-            </asp:ContentPlaceHolder>
+        <asp:ScriptManager ID="ScriptManager1" runat="server" />
+
+        <div class="adm-shell">
+            <!-- Sidebar -->
+            <aside class="adm-sidebar" id="admSidebar">
+                <div class="adm-sidebar__logo">
+                    <div class="adm-sidebar__logo-icon">T</div>
+                    <div>
+                        <div class="adm-sidebar__logo-text">TMTStore</div>
+                        <div class="adm-sidebar__logo-sub">Admin Panel</div>
+                    </div>
+                </div>
+
+                <nav class="adm-nav">
+                    <div class="adm-nav__label">Tổng quan</div>
+                    <a class="adm-nav__link" href="Default.aspx" id="navDashboard">
+                        <span class="adm-nav__icon">📊</span> Bảng điều khiển
+                    </a>
+
+                    <div class="adm-nav__label">Quản lý</div>
+                    <a class="adm-nav__link" href="Laptop.aspx" id="navLaptop">
+                        <span class="adm-nav__icon">💻</span> Sản phẩm Laptop
+                    </a>
+                    <a class="adm-nav__link" href="LoaiLaptop.aspx" id="navLoai">
+                        <span class="adm-nav__icon">📁</span> Danh mục
+                    </a>
+                    <a class="adm-nav__link" href="DonHang.aspx" id="navDonHang">
+                        <span class="adm-nav__icon">🛒</span> Đơn hàng
+                    </a>
+                    <a class="adm-nav__link" href="KhachHang.aspx" id="navKhachHang">
+                        <span class="adm-nav__icon">👥</span> Khách hàng
+                    </a>
+
+                    <div class="adm-nav__label">Hệ thống</div>
+                    <a class="adm-nav__link" href="../Default.aspx" target="_blank">
+                        <span class="adm-nav__icon">🌐</span> Xem website
+                    </a>
+                </nav>
+
+                <div class="adm-sidebar__footer">
+                    <a class="adm-nav__link" href="Logout.aspx">
+                        <span class="adm-nav__icon">🚪</span> Đăng xuất
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Overlay for mobile -->
+            <div class="adm-overlay" id="admOverlay" onclick="closeSidebar()"></div>
+
+            <!-- Main content -->
+            <div class="adm-main">
+                <div class="adm-topbar">
+                    <button class="adm-topbar__toggle" onclick="toggleSidebar()" type="button">☰</button>
+                    <div class="adm-topbar__breadcrumb" id="admPageTitle">Bảng điều khiển</div>
+                    <div class="adm-topbar__right">
+                        <span class="adm-topbar__badge">Admin</span>
+                    </div>
+                </div>
+
+                <main class="adm-content">
+                    <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                    </asp:ContentPlaceHolder>
+                </main>
+            </div>
         </div>
+
+        <!-- Global Notification Modal -->
+        <div class="modal fade" id="admModalNotif" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-body text-center py-4 px-4">
+                        <div class="adm-notif-icon" id="admNotifIcon">✅</div>
+                        <div class="adm-notif-title" id="admNotifTitle">Thông báo</div>
+                        <div class="adm-notif-msg" id="admNotifMsg"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="adm-btn adm-btn-primary" data-bs-dismiss="modal">Đóng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm Delete Modal -->
+        <div class="modal fade" id="admModalConfirm" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-body text-center py-4 px-4">
+                        <div class="adm-notif-icon">⚠️</div>
+                        <div class="adm-notif-title">Xác nhận xóa</div>
+                        <div class="adm-notif-msg">Bạn có chắc muốn xóa mục này? Hành động này không thể hoàn tác.</div>
+                    </div>
+                    <div class="modal-footer gap-2">
+                        <button type="button" class="adm-btn adm-btn-ghost" data-bs-dismiss="modal">Hủy</button>
+                        <button type="button" class="adm-btn adm-btn-danger" id="admConfirmDeleteBtn">Xóa</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="../Scripts/bootstrap.bundle.min.js"></script>
+        <script>
+            // Sidebar toggle (mobile)
+            function toggleSidebar() {
+                document.getElementById('admSidebar').classList.toggle('show');
+                document.getElementById('admOverlay').classList.toggle('show');
+            }
+            function closeSidebar() {
+                document.getElementById('admSidebar').classList.remove('show');
+                document.getElementById('admOverlay').classList.remove('show');
+            }
+
+            // Active nav link
+            (function () {
+                var path = window.location.pathname.split('/').pop().toLowerCase();
+                var map = {
+                    'default.aspx': 'navDashboard',
+                    'laptop.aspx': 'navLaptop',
+                    'loailaptop.aspx': 'navLoai',
+                    'donhang.aspx': 'navDonHang',
+                    'khachhang.aspx': 'navKhachHang'
+                };
+                if (map[path]) {
+                    var el = document.getElementById(map[path]);
+                    if (el) el.classList.add('active');
+                }
+            })();
+
+            // Global notification modal
+            function showAdmNotif(icon, title, msg) {
+                document.getElementById('admNotifIcon').textContent = icon || '✅';
+                document.getElementById('admNotifTitle').textContent = title || 'Thông báo';
+                document.getElementById('admNotifMsg').textContent = msg || '';
+                var m = new bootstrap.Modal(document.getElementById('admModalNotif'));
+                m.show();
+            }
+            function showAdmSuccess(msg) { showAdmNotif('✅', 'Thành công', msg); }
+            function showAdmError(msg) { showAdmNotif('❌', 'Lỗi', msg); }
+            function showAdmInfo(msg) { showAdmNotif('ℹ️', 'Thông báo', msg); }
+
+            // Override GridView delete confirm
+            var _origConfirm = window.confirm;
+            window.confirm = function (msg) {
+                if (msg && msg.toLowerCase().indexOf('delete') !== -1 || msg.indexOf('xóa') !== -1 || msg.indexOf('Delete') !== -1) {
+                    return _origConfirm(msg);
+                }
+                return _origConfirm(msg);
+            };
+        </script>
     </form>
 </body>
 </html>

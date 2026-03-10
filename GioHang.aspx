@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Layout.Master" AutoEventWireup="true" CodeBehind="GioHang.aspx.cs" Inherits="WebBanLaptop.GioHang" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Layout.Master" AutoEventWireup="true" CodeBehind="GioHang.aspx.cs" Inherits="WebBanLaptop.GioHang" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .cart-title { letter-spacing: .2px; }
@@ -56,7 +56,7 @@
                                                 CommandName="UpdateItem" CommandArgument="<%# Container.DataItemIndex %>" CausesValidation="false">Cập nhật</asp:LinkButton>
                                             <asp:LinkButton ID="btnRemove" runat="server" CssClass="btn btn-sm btn-outline-danger"
                                                 CommandName="RemoveItem" CommandArgument="<%# Container.DataItemIndex %>" CausesValidation="false"
-                                                OnClientClick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?');">Xóa</asp:LinkButton>
+                                                OnClientClick="return showConfirmModal('Xóa sản phẩm này khỏi giỏ hàng?', this);">Xóa</asp:LinkButton>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -81,11 +81,45 @@
                         <div class="d-grid gap-2">
                             <a class="btn btn-primary" href="DatHang.aspx">Tiến hành đặt hàng</a>
                             <asp:LinkButton ID="btnClearCart" runat="server" CssClass="btn btn-outline-danger" CausesValidation="false"
-                                OnClick="btnClearCart_Click" OnClientClick="return confirm('Xóa toàn bộ giỏ hàng?');">Xóa giỏ hàng</asp:LinkButton>
+                                OnClick="btnClearCart_Click" OnClientClick="return showConfirmModal('Xóa toàn bộ giỏ hàng?', this);">Xóa giỏ hàng</asp:LinkButton>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </asp:PlaceHolder>
+
+    <!-- Confirm Modal -->
+    <div class="modal fade" id="modalConfirm" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="background:#131b2e;border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);">
+                <div class="modal-body text-center py-4 px-4">
+                    <div style="font-size:2.5rem;margin-bottom:12px;">⚠️</div>
+                    <div id="confirmModalMessage" style="font-size:.95rem;color:rgba(255,255,255,.85);"></div>
+                </div>
+                <div class="modal-footer" style="border-top:1px solid rgba(255,255,255,.08);padding:14px 24px;justify-content:center;gap:8px;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger btn-sm px-4" onclick="confirmModalOk()">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        var _confirmSender = null;
+        function showConfirmModal(message, sender) {
+            _confirmSender = sender;
+            document.getElementById('confirmModalMessage').textContent = message;
+            new bootstrap.Modal(document.getElementById('modalConfirm')).show();
+            return false;
+        }
+        function confirmModalOk() {
+            bootstrap.Modal.getInstance(document.getElementById('modalConfirm')).hide();
+            if (_confirmSender) {
+                var btn = _confirmSender;
+                _confirmSender = null;
+                btn.onclick = null;
+                setTimeout(function () { btn.click(); }, 200);
+            }
+        }
+    </script>
 </asp:Content>

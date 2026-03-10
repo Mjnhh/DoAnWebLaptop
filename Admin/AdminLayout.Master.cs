@@ -11,7 +11,19 @@ namespace WebBanLaptop.Admin
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            var path = (Request != null && Request.Url != null) ? (Request.Url.AbsolutePath ?? string.Empty) : string.Empty;
+            path = path.ToLowerInvariant();
 
+            if (path.EndsWith("/admin/login.aspx") || path.EndsWith("/admin/logout.aspx"))
+            {
+                return;
+            }
+
+            if (Session["AdminUsername"] == null)
+            {
+                Response.Redirect("~/Admin/Login.aspx", true);
+                return;
+            }
         }
     }
 }
